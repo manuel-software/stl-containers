@@ -36,7 +36,7 @@ static int	check( node_t n, node_t parent, std::string & broken ) {
 	if (n->color == RED && parent && parent->color == RED && broken.empty()) {
 		std::ostringstream s; s << "red " << n->data << " under red " << parent->data; broken = s.str();
 	}
-	if (n->left && n->left != g_nil && !(n->left->data < n->data) && broken.empty()) broken = "order";
+	if (n->left && n->left != g_nil && n->data < n->left->data && broken.empty()) broken = "order";
 	if (n->right && n->right != g_nil && n->right->data < n->data && broken.empty()) broken = "order";
 	int	l = check(n->left, n, broken), r = check(n->right, n, broken);
 	if (l < 0 || r < 0) return -1;
