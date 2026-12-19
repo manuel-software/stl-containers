@@ -1,10 +1,20 @@
 name: test
+
+# Builds the containers with g++ and clang++ (-Wall -Wextra -Werror -std=c++98)
+# and runs tests/run.sh: ft vs std, speed, red-black rules, under sanitizers.
+
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
+    name: ${{ matrix.cxx }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -12,5 +22,7 @@ jobs:
         cxx: [g++, clang++]
     steps:
       - uses: actions/checkout@v4
-      - name: ft vs std, speed, red-black rules (ASan + UBSan)
-        run: CXX=${{ matrix.cxx }} tests/run.sh
+      - name: Tests under sanitizers
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: tests/run.sh

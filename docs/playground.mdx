@@ -1,0 +1,21 @@
+---
+title: Playground
+description: "A red-black tree you can play with in the browser: insert and erase keys, watch every rotation and recolouring, and share the sequence as a link."
+---
+
+The [playground](/demo/) is the tree from `inc/tree/Tree.hpp`, ported line by line to TypeScript (`web/src/tree.ts`). It draws the tree, animates each step and checks the four rules after every operation.
+
+## What you can do
+
+- **Insert** a key, or **Random** for a key that is not in the tree yet.
+- **Erase** a key, or tap a node to erase it.
+- **Presets** replay small sequences: keys in order, erasing a black leaf, erasing the root, a shuffled tree, a descending run.
+- **Share** copies a link with the whole sequence in it (`#i8,i4,i12,e8`), so whoever opens it sees the same tree.
+
+The step log names each case: which uncle colour, which rotation, which recolouring. The stats line shows the size, the height, the black height and the height limit `2·log2(n+1)`.
+
+## Same tree as the C++
+
+The TypeScript port is only useful if it matches the real code. `tests/tree_trace.cpp` replays each `tests/*.ops` file and prints the tree after every operation; the recorded outputs live in `tests/trace/`. The Playwright test `demo.spec.ts` loads the playground, replays the same files through `globalThis.rb.trace()` and requires the exact same lines.
+
+If the C++ tree changes, re-record with `tests/run.sh --update` and the playground test fails until the port follows.

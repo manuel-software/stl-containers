@@ -1,0 +1,41 @@
+---
+title: Testing
+description: "Three checks under AddressSanitizer and UBSan: ft output equals std output for every container, a speed limit against std, and the red-black rules after every insert and erase."
+---
+
+`make test` runs `tests/run.sh` (clang++ by default, `CXX=g++ tests/run.sh` for GCC). Everything is built with `-fsanitize=address,undefined`, leaks included, and any sanitizer report fails the run.
+
+## 1. ft and std print the same thing
+
+`src/vector.cpp`, `stack.cpp`, `map.cpp` and `set.cpp` call every member function on a container and print what they see. The same files build twice: `containers_ft` on `ft::` and `containers_stl` on `std::` (`-DSTL`). For each container the two outputs must be identical except for the last line, the timing.
+
+## 2. Not too slow
+
+Both programs run every test 10 times; `ft` must take at most 20 times as long as `std`.
+
+## 3. The tree keeps its rules
+
+`tests/tree_trace.cpp` reads operations, one per line:
+
+```text
+i 5      insert 5
+e 5      erase 5
+```
+
+After each one it prints the tree in pre-order with colours and checks the four rules (black root, no red node under a red node, the same number of black nodes on every path, keys in order, parent links):
+
+```text
+i 3 | 2B(1R,3R) | ok | size 3
+```
+
+Every line of every `tests/*.ops` file must end in `ok`, and the output must match the recorded `tests/trace/<name>.out`. The [playground](/demo/)'s TypeScript tree replays the same files and must print the same lines, so the browser shows exactly what the C++ does.
+
+The files: ascending and descending runs, a shuffled 63, duplicates, and 400 random inserts and erases.
+
+```bash
+tests/run.sh --update   # record tests/trace/*.out again after a change, then read the diff
+```
+
+## CI
+
+`test.yml` runs `tests/run.sh` with g++ and clang++. `pages.yml` builds the docs and the playground, runs Playwright on phones and desktops, deploys, and runs the same tests on the live site.

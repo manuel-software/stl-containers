@@ -1,0 +1,50 @@
+---
+title: Usage
+description: "Build the two test programs, run the tests for one container or all of them, compare ft with std, and use the headers in your own code."
+---
+
+## Build
+
+```bash
+make            # containers_ft (ft::) and containers_stl (std::), from the same sources
+make test       # tests/run.sh: everything below, under AddressSanitizer and UBSan
+make help       # all targets
+```
+
+`src/*.cpp` hold the tests for each container. Built with `-DSTL` they run on `std::`, without it on `ft::`.
+
+## Run
+
+```text
+./containers_ft [cycles] [vector|stack|map|set ...]
+```
+
+- `cycles`: how many times to repeat the tests (for timing), default 1.
+- containers: which tests to run, default all four.
+
+The last line is the total time. `make diff` (or `./diff.sh 10 map`) runs both programs and shows the difference, which should only be that line.
+
+```bash
+./diff.sh 10 vector
+./diff.sh 50 map set
+```
+
+## Use the headers
+
+Everything is header-only, in the `ft` namespace:
+
+```cpp
+#include "map.hpp"
+#include "vector.hpp"
+
+ft::map<std::string, int>   ages;
+ages["ada"] = 36;
+ages.insert(ft::make_pair("alan", 41));
+for (ft::map<std::string, int>::iterator it = ages.begin(); it != ages.end(); ++it)
+    std::cout << it->first << " " << it->second << std::endl;
+
+ft::vector<int>     v(3, 7);   // 7 7 7
+v.push_back(8);                // capacity 3 -> 6
+```
+
+Compile with `-Iinc -std=c++98`.
