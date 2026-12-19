@@ -15,16 +15,13 @@ permissions:
 jobs:
   test:
     name: ${{ matrix.cxx }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         cxx: [g++, clang++]
     steps:
       - uses: actions/checkout@v4
-      - name: Sanitizer runtime for clang
-        if: matrix.cxx == 'clang++'
-        run: dpkg -s libclang-rt-18-dev >/dev/null 2>&1 || (sudo apt-get update -q && sudo apt-get install -y -q libclang-rt-18-dev)
       - name: Tests under sanitizers
         env:
           CXX: ${{ matrix.cxx }}
