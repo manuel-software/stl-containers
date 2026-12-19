@@ -1,0 +1,38 @@
+---
+title: Containers on a red-black tree
+description: "vector, stack, map and set rebuilt in C++98 with their iterators and type traits, checked line by line against the standard library under sanitizers."
+---
+
+<Hero
+  label="containers"
+  title={<>vector, map, set,<br />from scratch.</>}
+  lead="A personal learning project: four standard containers rebuilt in C++98 in the ft namespace. vector manages its own allocator-backed buffer, stack adapts any container, and map and set share one red-black tree with bidirectional iterators. The same test program runs on ft:: and std:: containers and the two outputs must match line by line; a second program replays insert and erase sequences and checks the red-black rules after every step."
+  image="assets/playground.png"
+  imageAlt="The tree playground: a red-black tree drawn with red and black nodes, and the log of rotations and recolourings"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/ft_containers"
+/>
+
+<Spec items={[["language", "C++98, header-only templates"], ["containers", "vector, stack, map, set"], ["tests", "ft vs std output, red-black rules, ASan and UBSan"], ["browser", "red-black tree playground"]]} />
+
+## What is inside
+
+| Header | What it provides |
+| --- | --- |
+| `vector.hpp` | dynamic array: allocator, capacity doubling, random access iterators, insert, erase, resize, assign, swap, comparisons |
+| `stack.hpp` | LIFO adaptor over any container (default `ft::vector`) |
+| `map.hpp`, `set.hpp` | ordered associative containers on `tree/Tree.hpp`, with `lower_bound`, `upper_bound`, `equal_range`, `count`, `find` |
+| `tree/Tree.hpp` | red-black tree with a sentinel `nil` node, rotations, insert and erase fix-ups |
+| `iterator.hpp`, `iterators/` | iterator traits, reverse iterators, random access and tree iterators |
+| `type_traits.hpp`, `utility.hpp`, `algorithm.hpp` | `enable_if`, `is_integral`, `pair`, `make_pair`, `equal`, `lexicographical_compare` |
+
+## Quick start
+
+```bash
+git clone https://github.com/mlrcbsousa/ft_containers.git && cd ft_containers
+make                  # containers_ft and containers_stl
+./containers_ft 1 map # the map tests on ft::map
+make test             # ft vs std, speed, red-black rules, under sanitizers
+```
+
+Or [open the tree playground](/demo/): insert and erase keys and watch every rotation and recolouring.

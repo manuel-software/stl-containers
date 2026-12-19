@@ -1,16 +1,33 @@
 name: test
+
+# Builds the containers with g++ and clang++ (-Wall -Wextra -Werror -std=c++98)
+# and runs tests/run.sh: ft vs std, speed, red-black rules, under sanitizers.
+
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.cxx }}
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         cxx: [g++, clang++]
     steps:
       - uses: actions/checkout@v4
-      - name: ft vs std, speed, red-black rules (ASan + UBSan)
-        run: CXX=${{ matrix.cxx }} tests/run.sh
+      - name: Sanitizer runtime for clang
+        if: matrix.cxx == 'clang++'
+        run: dpkg -s libclang-rt-18-dev >/dev/null 2>&1 || (sudo apt-get update -q && sudo apt-get install -y -q libclang-rt-18-dev)
+      - name: Build
+        run: make CXX=${{ matrix.cxx }}
+      - name: Tests under sanitizers
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: tests/run.sh

@@ -11,7 +11,6 @@ OBJ_DIR		:= obj/
 OBJ				:= ${SRC:%.cpp=${OBJ_DIR}%.o}
 OBJ_STL		:= ${SRC:%.cpp=${OBJ_DIR}%.stl.o}
 INC				:= -Iinc
-INTRA			= src/intra_main.cpp
 VISUAL		= src/visualize.cpp
 
 NAME			:= containers_ft
@@ -19,7 +18,7 @@ STL				:= containers_stl
 
 
 ##---  Compile FT  ---##
-all:					${NAME} stl
+all:					${NAME} stl  ## containers_ft and containers_stl
 
 ${NAME}:			${OBJ}
 							${CXX} ${CXXFLAGS} ${OBJ} -o $@
@@ -40,19 +39,6 @@ ${OBJ_DIR}%.stl.o : %.cpp
 							${CXX} ${CXXFLAGS} -DSTL ${INC} -c $< -o $@
 
 
-##---  Intra  ---##
-intra_ft:
-							${CXX} ${CXXFLAGS} ${INC} ${INTRA} -o $@
-
-intra_stl:
-							${CXX} ${CXXFLAGS} -DSTL ${INC} ${INTRA} -o $@
-
-intra:				intra_ft intra_stl
-							./intra_ft 3 > intra_ft.log
-							./intra_stl 3 > intra_stl.log
-							diff -u intra_ft.log intra_stl.log
-
-
 ##---  Visualizer  ---##
 
 visualizer:
@@ -67,8 +53,8 @@ clean:
 							${RM} ${OBJ} ${OBJ_STL}
 
 fclean:				clean
-							${RM} ${NAME} ${STL} ${NAME}.log ${STL}.log intra_ft intra_stl \
-								intra_ft.log intra_stl.log visualizer
+							${RM} ${NAME} ${STL} site ${NAME}.log ${STL}.log \
+								visualizer
 
 re: 					fclean all
 
@@ -82,6 +68,25 @@ run_stl: 			stl
 
 
 ##---  Test  ---##
+test:					## ft vs std, speed, red-black rules, under ASan and UBSan
+							tests/run.sh
+
+web:					## the tree playground (web/dist)
+							cd web && npm ci && npm run build
+
+docs:					web  ## docs site in site/ (playground at /demo/)
+							cd website && npm ci && npm run build
+							rm -rf site && cp -r website/out site
+
+docs-serve:		web  ## live-reload docs at http://localhost:3000
+							cd website && npm ci && npm run dev
+
+e2e:					docs  ## Playwright on the built site (SITE_URL=... for the live one)
+							cd web && npx playwright test
+
+help:					## list targets
+							@grep -E '^[a-z0-9_-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
+
 diff:					all	# run each binary and save output to files
 							./diff.sh
 
@@ -98,4 +103,4 @@ set:					all
 							./diff.sh 10 set
 
 
-.PHONY : 			all stl intra visual clean fclean re run run_stl diff vector stack map
+.PHONY : 			all stl visual clean fclean re run run_stl diff vector stack map set test web docs docs-serve e2e help

@@ -1,0 +1,24 @@
+---
+title: vector
+description: "How ft::vector stores its elements: an allocator-backed buffer, capacity that doubles, and iterators that are thin wrappers around a pointer."
+---
+
+`ft::vector<T, Allocator>` keeps three things: a pointer `c` to a buffer from the allocator, the number of elements `_size`, and the buffer's `_capacity`.
+
+## Growth
+
+When `push_back` needs room, the new capacity is the old one doubled until it fits (`_next_capacity`): 1, 2, 4, 8 and so on. Growing allocates a new buffer, copy-constructs every element into it, destroys the old ones and frees the old buffer. Doubling keeps `push_back` amortised O(1): each element is copied a constant number of times on average.
+
+`reserve(n)` grows to exactly `n` and throws `std::length_error` past `max_size()`. `resize(n)` reserves first when it more than doubles the size, then pushes copies of the value. `assign` builds a temporary and swaps when it needs more capacity, so the old buffer is freed in one place.
+
+## Elements are constructed, not assigned
+
+Memory comes from `allocator.allocate` and elements are created with `allocator.construct` and destroyed with `allocator.destroy`, so a buffer can hold capacity without constructed objects, as `std::vector` does.
+
+## Iterators
+
+`RandomAccessIterator<T>` wraps a `T*` and supports all the pointer arithmetic (`it + n`, `it - it`, `it[n]`, comparisons). `reverse_iterator` adapts any bidirectional iterator.
+
+## The integral trap
+
+`vector(5, 42)` must mean "five times 42", not "the range from 5 to 42". The range constructor and `assign` and `insert` take `ft::enable_if<!ft::is_integral<InputIterator>::value>` so they drop out of overload resolution for integer arguments (SFINAE).

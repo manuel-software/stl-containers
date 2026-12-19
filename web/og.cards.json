@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "containers",
+    "title": ["vector, map, set,", "from scratch."],
+    "meta": "C++98 · red-black tree · checked against std",
+    "image": "../docs/assets/playground.png",
+    "position": "30% 40%"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "containers/demo",
+    "title": ["Watch the tree", "rebalance."],
+    "meta": "red-black tree playground · rotations and recolourings",
+    "image": "../docs/assets/playground.png",
+    "position": "30% 40%"
+  }
+]

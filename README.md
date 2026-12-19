@@ -1,61 +1,23 @@
-# ft_containers
+# containers
 
-42 school ft_containers project
+`vector`, `stack`, `map` and `set` rewritten in C++98, header-only, with the map and set on a hand-written red-black tree. Personal learning project.
 
-## Usage
+- **Docs:** https://mlrcbsousa.github.io/ft_containers/
+- **Tree playground:** https://mlrcbsousa.github.io/ft_containers/demo/ (insert and erase keys, watch each rotation)
 
-To compile the project:
-
-```bash
-make
-```
-
-This creates 2 binaries `containers_ft` and `containers_stl`.
-
-### Diff
-
-To run the diff:
+## Quick start
 
 ```bash
-make diff
+make            # containers_ft (ft::) and containers_stl (std::), same sources
+make test       # ft vs std output, speed, red-black rules, under ASan and UBSan
+make docs       # docs site in site/, playground at /demo/
+make help       # every target
 ```
 
-> **Important** the diff command should return at least the speed of execution difference
+## How it is checked
 
-You can also run the **diff** command directly with the script `./diff.sh`. This allows you to set the number of `cycles`. To avoid waiting too long don't go above 100.
+- The test programs in `src/` run every member function on `ft::` and on `std::`; the outputs must match.
+- `tests/tree_trace.cpp` replays insert and erase sequences (`tests/*.ops`) and checks the four red-black rules after each step, against recorded traces in `tests/trace/`.
+- The browser playground is a TypeScript port of the tree; Playwright replays the same sequences and requires identical traces.
 
-```bash
-./diff.sh 25 vector
-./diff.sh 50 stack
-./diff.sh 75 map
-./diff.sh 100 set
-./diff.sh 10 # all
-```
-
-### Separate Containers
-
-To run separate container diffs:
-
-```bash
-make vector
-```
-
-```bash
-make stack
-```
-
-```bash
-make map
-```
-
-```bash
-make set
-```
-
-### Intra
-
-To compile and diff the intra `main.cpp`:
-
-```bash
-make intra
-```
+See [Testing](https://mlrcbsousa.github.io/ft_containers/testing/) and [Development](https://mlrcbsousa.github.io/ft_containers/development/).

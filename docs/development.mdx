@@ -1,0 +1,30 @@
+---
+title: Development
+description: "Make targets, project layout, CI, and how the docs site and the tree playground are built and tested."
+---
+
+| Target | What it does |
+|--------|--------------|
+| `make` | `containers_ft` and `containers_stl` |
+| `make test` | `tests/run.sh`: ft vs std, speed, red-black rules, under ASan and UBSan |
+| `make diff` | run both programs and diff their output |
+| `make web` | the playground in `web/dist/` |
+| `make docs` | the docs site in `site/`, with the playground at `/demo/` |
+| `make docs-serve` | docs with live reload on http://localhost:3000 |
+| `make e2e` | Playwright tests against the built site |
+| `make help` | list the targets |
+
+## Layout
+
+```text
+inc/                the containers: vector, stack, map, set, iterators, tree/Tree.hpp
+src/                one test program per container, built on ft:: and std::
+tests/              run.sh, tree_trace.cpp, *.ops sequences and recorded traces
+web/                the playground: TypeScript tree (src/tree.ts), UI, Playwright tests
+docs/, website/     this site (Fumadocs)
+```
+
+## CI
+
+- `.github/workflows/test.yml`: `tests/run.sh` with g++ and clang++.
+- `.github/workflows/pages.yml`: build the docs and the playground, run Playwright on phones and desktops, deploy to GitHub Pages, then run Playwright against the live site.

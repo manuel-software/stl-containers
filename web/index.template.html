@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red-black tree playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Insert and erase keys in the red-black tree behind ft::map and ft::set and watch every rotation and recolouring, step by step, with the rules checked after each one.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="containers · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="Red-black tree playground">
+<meta property="og:description" content="Insert, erase, and watch the tree rotate and recolour itself to stay balanced.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A red-black tree drawn with red and black nodes, next to the log of rotations and recolourings">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Red-black tree playground">
+<meta name="twitter:description" content="Every rotation and recolouring of a red-black tree, step by step.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A playground for the red-black tree of a C++98 map and set: type keys to insert or erase, watch each rotation and recolouring animate, see the size, height and black height, and check the four red-black rules after every step. The TypeScript tree is a line-by-line port of the C++ and is tested against traces recorded from it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--fg); } button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(24px, 6vw, 36px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 4px 0 0; }
+  .lead { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls input { width: 110px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .presets span, .stats span { font: 12px var(--mono); color: var(--muted-fg); }
+  .primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  #error { color: var(--err); font: 13px var(--mono); min-height: 1em; margin: 0; }
+  .stage { display: grid; gap: 16px; min-width: 0; }
+  .card { border: 1px solid var(--border); border-radius: 8px; background: var(--muted); min-width: 0; overflow: hidden; padding: 12px; }
+  #tree { width: 100%; display: block; min-height: 260px; touch-action: pan-y; }
+  #tree .edge { stroke: var(--faint); stroke-width: 1.5; transition: all .32s ease; }
+  #tree .node { transition: transform .32s ease; cursor: pointer; }
+  #tree .node circle { stroke: var(--fg); stroke-width: 1.5; transition: fill .32s ease; }
+  #tree .node.R circle { fill: #e05a4f; } #tree .node.B circle { fill: #18181b; }
+  #tree .node text { font: 600 13px var(--mono); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #tree .node.hot circle { stroke: var(--accent); stroke-width: 4; }
+  @media (prefers-color-scheme: dark) { #tree .node.B circle { fill: #3a3a42; } }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 10px; }
+  .stats div { display: grid; } .stats b { font: 600 18px var(--mono); }
+  #rules { font: 600 14px var(--mono); margin: 0 0 8px; } #rules.ok { color: var(--ok); } #rules.bad { color: var(--err); }
+  #log { font: 13px/1.6 var(--mono); margin: 0; padding: 0 0 0 1.2em; max-height: 320px; overflow: auto; }
+  #log li.op { font-weight: 600; list-style: none; margin-left: -1.2em; margin-top: 6px; }
+  #log li.now { color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 12px var(--mono); color: var(--muted-fg); margin: 6px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--fg); vertical-align: -1px; margin-right: 4px; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 960px) { .stage { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
+  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> containers <span class="path">~/tree</span></span>
+  <nav class="top"><button data-share title="Copy a link to this tree">Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <div><h1>Red-black tree playground</h1>
+  <p class="lead">The tree under <code>ft::map</code> and <code>ft::set</code>. Insert or erase a key and watch each rotation and recolouring that keeps it balanced. The TypeScript is a line-by-line port of the C++, tested against traces recorded from it.</p></div>
+  <form id="ops" class="controls" aria-label="Operations">
+    <input id="key" type="number" inputmode="numeric" min="-999" max="999" placeholder="key" aria-label="Key">
+    <button class="primary" type="submit" data-insert>Insert</button>
+    <button type="button" data-erase>Erase</button>
+    <button type="button" data-random>Random</button>
+    <button type="button" data-clear>Clear</button>
+  </form>
+  <div class="presets" aria-label="Examples"><span>try</span></div>
+  <p id="error" role="alert"></p>
+  <div class="stage">
+    <section class="card" aria-label="Tree">
+      <svg id="tree" role="img" aria-label="The tree"></svg>
+      <p class="legend"><span><i style="background:#18181b"></i>black</span><span><i style="background:#e05a4f"></i>red</span><span>tap a node to erase it</span></p>
+    </section>
+    <section class="card" aria-label="State and steps">
+      <div class="stats">
+        <div><span>size</span><b id="size">0</b></div>
+        <div><span>height</span><b id="height">0</b></div>
+        <div><span>black height</span><b id="bh">0</b></div>
+        <div><span>height limit</span><b id="limit">0</b></div>
+      </div>
+      <p id="rules" class="ok" aria-live="polite">rules hold</p>
+      <ol id="log" aria-label="Steps"></ol>
+    </section>
+  </div>
+</main>
+<footer><span>A line-by-line TypeScript port of inc/tree/Tree.hpp</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/ft_containers">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

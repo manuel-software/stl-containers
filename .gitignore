@@ -37,3 +37,10 @@ intra_*
 visualizer
 *.pdf
 !tests/trace/*.out
+obj/
+site/
+.serve/
+node_modules/
+web/dist/
+website/.next/
+website/out/
