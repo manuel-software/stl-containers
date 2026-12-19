@@ -146,7 +146,10 @@ public:
 	} // range
 
 	pair<iterator, bool>	insert( const_reference data ) {
-		node_pointer	node = NULL;
+		node_pointer	node = find(_root, data);
+		if (node != nil) {
+			return ft::make_pair(iterator(node), false);
+		}
 
 		try {
 			node = node_create(data);
@@ -378,6 +381,7 @@ private:
 					rotate_right(grandpa);
 					parent->color = BLACK;
 					grandpa->color = RED;
+					break ; // the rotated subtree has a black top
 				} else {
 					// RED uncle so swap uncle & parent's and grandparent's colors
 					node = grandpa;
@@ -395,7 +399,7 @@ private:
 					rotate_left(grandpa);
 					parent->color = BLACK;
 					grandpa->color = RED;
-
+					break ; // the rotated subtree has a black top
 				} else {
 					// RED uncle so swap uncle & parent's and grandparent's colors
 					node = grandpa;
@@ -419,81 +423,81 @@ private:
 			nodes_swap(node, successor);
 		}
 
-		// 0 or 1 child
+		// 0 or 1 child; child may be the nil sentinel, so the fixup tracks parent itself
 		node_pointer	child = (node->left == nil) ? node->right : node->left;
-		if (!node->parent) {
-			_root = child;
-		} else if (is_left_child(node)) {
-			node->parent->left = child;
+		node_pointer	parent = node->parent;
+		if (!parent) {
+			_root = (child == nil) ? NULL : child;
+		} else if (parent->left == node) {
+			parent->left = child;
 		} else {
-			node->parent->right = child;
+			parent->right = child;
 		}
 		if (child != nil) {
-			child->parent = node->parent;
+			child->parent = parent;
 		}
-		if (is_black(node)) {
-			erase_fixup(child, node->parent);
+		if (node->color == BLACK && _root) {
+			erase_fixup(child, parent);
 		}
-		if (nil->parent == node) {
-			nil->parent = rightmost_node(_root);
-		}
-		if (node != nil) {
-			node_destroy(node);
-		}
+		nil->parent = _root ? rightmost_node(_root) : NULL;
+		node_destroy(node);
 		_size--;
 	}
 
+	/*
+		Restores the red-black rules after a black node was removed. `node` carries an extra
+		black and may be the nil sentinel, so its position is always taken from `parent`.
+		The sibling of a doubly black node always exists (it has black height >= 1).
+	*/
 	void	erase_fixup( node_pointer node, node_pointer parent ) {
-		while (node != nil && is_black(node) && node != _root) {
+		while (node != _root && is_black(node)) {
 			if (node == parent->left) {
-				node_pointer	uncle = parent->right;
-
-				if (is_red(uncle)) {
-					// Case 1: node is left child, and right child (uncle) is red
+				node_pointer	sibling = parent->right;
+				if (is_red(sibling)) {
+					sibling->color = BLACK;
 					parent->color = RED;
-					uncle->color = BLACK;
 					rotate_left(parent);
+					sibling = parent->right;
+				}
+				if (is_black(sibling->left) && is_black(sibling->right)) {
+					sibling->color = RED;
+					node = parent;
+					parent = node->parent;
 				} else {
-					// Case 2: node is left child, and right child (uncle) is black
-					if (is_black(uncle->right)) {
-						uncle->color = RED;
-						uncle->left->color = BLACK;
-						rotate_right(uncle);
-						uncle = parent->right;
+					if (is_black(sibling->right)) {
+						sibling->left->color = BLACK;
+						sibling->color = RED;
+						rotate_right(sibling);
+						sibling = parent->right;
 					}
-					uncle->color = parent->color;
-					uncle->right->color = BLACK;
+					sibling->color = parent->color;
 					parent->color = BLACK;
+					sibling->right->color = BLACK;
 					rotate_left(parent);
 					node = _root;
 				}
 			} else {
-				node_pointer	uncle = parent->left;
-
-				// Case 3: node is right child, and left child (uncle) is red
-				if (is_red(uncle)) {
+				node_pointer	sibling = parent->left;
+				if (is_red(sibling)) {
+					sibling->color = BLACK;
 					parent->color = RED;
-					uncle->color = BLACK;
 					rotate_right(parent);
-					uncle = parent->left;
+					sibling = parent->left;
 				}
-
-				if (is_black(uncle->left) && is_black(uncle->right)) {
-					// Case 4: uncle has two childs
-					uncle->color = RED;
+				if (is_black(sibling->left) && is_black(sibling->right)) {
+					sibling->color = RED;
 					node = parent;
 					parent = node->parent;
 				} else {
-					// Case 5: uncle has one child or hasn't any
-					if (is_black(uncle->left)) {
-						uncle->right->color = BLACK;
-						uncle->color = RED;
-						rotate_left(uncle);
-						uncle = parent->left;
+					if (is_black(sibling->left)) {
+						sibling->right->color = BLACK;
+						sibling->color = RED;
+						rotate_left(sibling);
+						sibling = parent->left;
 					}
-					uncle->color = parent->color;
+					sibling->color = parent->color;
 					parent->color = BLACK;
-					uncle->left->color = BLACK;
+					sibling->left->color = BLACK;
 					rotate_right(parent);
 					node = _root;
 				}
