@@ -33,7 +33,7 @@ for t in vector stack map set; do
 	if [ $s1 = 0 ] && [ $s2 = 0 ] && [ ! -s "$tmp/ft.err" ] && diff -q <(sed '$d' "$tmp/ft") <(sed '$d' "$tmp/std") >/dev/null; then
 		ok "$t: ft output = std output ($(grep -c . "$tmp/ft") lines)"
 	else
-		ko "$t: ft differs from std (exit $s1/$s2)"; diff <(sed '$d' "$tmp/ft") <(sed '$d' "$tmp/std") | head -20; head -20 "$tmp/ft.err"
+		ko "$t: ft differs from std (exit $s1/$s2)"; diff <(sed '$d' "$tmp/ft") <(sed '$d' "$tmp/std") | head -20; head -20 "$tmp/ft.err"; head -30 "$tmp/std.err"
 	fi
 done
 
