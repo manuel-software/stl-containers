@@ -1,7 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
-const basePath = process.env.DOCS_BASE_PATH ?? "/ft_containers";
+const basePath = process.env.DOCS_BASE_PATH ?? "/stl-containers";
 
 /** @type {import('next').NextConfig} */
 const config = {
